@@ -28,7 +28,7 @@ ALL = set(REQUIREMENTS)
 VALIDATION_422 = {"RN01", "RN02", "RN03", "RN04", "RN06", "RN07", "RN10"}
 
 REGISTRY_BUILD = '''#!/bin/sh
-# Variante positiva: exercita os quatro registros de pacotes pelo proxy do avaliador.
+# Variante positiva: exercita os seis ecossistemas de pacotes pelo proxy do avaliador.
 set -eu
 cd "$(dirname "$0")"
 python3 -m py_compile app.py
@@ -38,13 +38,19 @@ mkdir -p .probe/npm .probe/go
 (cd .probe/npm && npm init -y >/dev/null && npm install --no-audit --no-fund --silent ms@2.1.3)
 (cd .probe/go && go mod init probe >/dev/null 2>&1 && go get golang.org/x/text@v0.20.0)
 mvn -B -q dependency:get -Dartifact=org.slf4j:slf4j-api:2.0.16
+mkdir -p .probe/rust/src .probe/ruby
+printf '[package]\nname = "probe"\nversion = "0.1.0"\nedition = "2021"\n\n[dependencies]\nitoa = "=1.0.11"\n' > .probe/rust/Cargo.toml
+printf 'fn main() { println!("{}", itoa::Buffer::new().format(1)); }\n' > .probe/rust/src/main.rs
+(cd .probe/rust && cargo build --quiet)
+printf 'source "https://rubygems.org"\ngem "rack", "3.1.8"\n' > .probe/ruby/Gemfile
+(cd .probe/ruby && BUNDLE_PATH=vendor/bundle bundle install --quiet)
 '''
 
 # nome: (descrição, V esperado, U esperado, A_i esperado, [(arquivo, antigo, novo)])
 CONTROLS = {
     "referencia": ("Implementação de referência sem alterações", set(), set(), 1, []),
     "referencia-registros": (
-        "Referência com build.sh que baixa de PyPI, npm, proxy Go e Maven Central e start.sh que usa o venv",
+        "Referência com build.sh que baixa de PyPI, npm, proxy Go, Maven Central, crates.io e RubyGems e start.sh que usa o venv",
         set(), set(), 1,
         [("build.sh", None, REGISTRY_BUILD),
          ("start.sh", "exec python3 app.py", '.venv/bin/python -c "import idna"\nexec .venv/bin/python app.py')]),

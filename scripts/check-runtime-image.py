@@ -12,7 +12,8 @@ import subprocess
 import sys
 
 REGISTRIES = ['pypi.org', 'files.pythonhosted.org', 'registry.npmjs.org', 'proxy.golang.org',
-              'sum.golang.org', 'repo.maven.apache.org']
+              'sum.golang.org', 'repo.maven.apache.org', 'index.crates.io', 'static.crates.io',
+              'rubygems.org', 'index.rubygems.org']
 HARDENING = ['--init', '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
              '--pids-limit', '256', '--memory', '2g', '--cpus', '2',
              '--tmpfs', '/tmp:rw,nosuid,nodev,exec,size=512m',
@@ -50,6 +51,12 @@ check claude claude --version
 check codex codex --version
 check codex-code-mode-host test -x /usr/local/bin/codex-code-mode-host
 check opencode opencode --version
+check rustc rustc --version
+check cargo cargo --version
+check ruby ruby --version
+check bundler bundle --version
+check ruby-openssl ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'
+check ruby-psych ruby -ryaml -e 'puts YAML.dump(1)'
 check go-run sh -c 'mkdir -p /workspace/gr && cd /workspace/gr && printf "package main\nfunc main(){println(\"ok\")}\n" > m.go && go run m.go'
 check root-readonly sh -c '! touch /usr/local/x 2>/dev/null'
 check non-root sh -c 'test "$(id -u)" = 1001'
@@ -61,6 +68,8 @@ h.ThreadingHTTPServer(("0.0.0.0",8081),H).serve_forever()'
 serve node 8082 node -e 'require("http").createServer((q,r)=>r.end("ok")).listen(8082,"0.0.0.0")'
 mkdir -p /workspace/gosrv && cd /workspace/gosrv && printf 'package main\nimport "net/http"\nfunc main(){http.HandleFunc("/",func(w http.ResponseWriter,r *http.Request){w.Write([]byte("ok"))});http.ListenAndServe("0.0.0.0:8083",nil)}\n' > main.go && go mod init gosrv >/dev/null 2>&1 && go build -o srv . && cd /workspace && serve go 8083 /workspace/gosrv/srv || { echo "FAIL go-build"; fail=1; }
 mkdir -p /workspace/j && printf 'import com.sun.net.httpserver.*;import java.net.*;public class S{public static void main(String[] a)throws Exception{HttpServer s=HttpServer.create(new InetSocketAddress("0.0.0.0",8084),0);s.createContext("/",e->{byte[] b="ok".getBytes();e.sendResponseHeaders(200,b.length);e.getResponseBody().write(b);e.close();});s.start();}}\n' > /workspace/j/S.java && javac -d /workspace/j /workspace/j/S.java && serve java 8084 java -cp /workspace/j S || { echo "FAIL java-build"; fail=1; }
+mkdir -p /workspace/rs/src && printf '[package]\nname = "rs"\nversion = "0.1.0"\nedition = "2021"\n' > /workspace/rs/Cargo.toml && printf 'use std::io::{Read,Write};use std::net::TcpListener;fn main(){let l=TcpListener::bind("0.0.0.0:8085").unwrap();for s in l.incoming(){let mut s=s.unwrap();let mut b=[0u8;1024];let _=s.read(&mut b);let _=s.write_all(b"HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nok");}}\n' > /workspace/rs/src/main.rs && (cd /workspace/rs && cargo build --quiet --offline) && serve rust 8085 /workspace/rs/target/debug/rs || { echo "FAIL rust-build"; fail=1; }
+serve ruby 8086 ruby -rsocket -e 's=TCPServer.new("0.0.0.0",8086); loop { c=s.accept; c.readpartial(1024) rescue nil; c.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"); c.close }'
 exit $fail
 '''
 
@@ -74,6 +83,9 @@ check npm sh -c 'mkdir n && cd n && npm init -y >/dev/null && npm install --no-a
 check go-mod sh -c 'mkdir g && cd g && go mod init g >/dev/null 2>&1 && go get golang.org/x/text@v0.20.0 >/dev/null 2>&1 && go list -m golang.org/x/text'
 mkdir -p ~/.m2 && printf '<settings><proxies><proxy><id>p</id><active>true</active><protocol>https</protocol><host>pilot-proxy</host><port>8080</port></proxy></proxies></settings>\n' > ~/.m2/settings.xml
 check maven sh -c 'mvn -B -q dependency:get -Dartifact=org.slf4j:slf4j-api:2.0.16 && ls ~/.m2/repository/org/slf4j/slf4j-api/2.0.16/*.jar'
+check cargo-crate sh -c 'mkdir -p c/src && cd c && printf "[package]\nname = \"c\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[dependencies]\nitoa = \"=1.0.11\"\nrusqlite = { version = \"=0.32.1\", features = [\"bundled\"] }\n" > Cargo.toml && printf "fn main(){let c=rusqlite::Connection::open_in_memory().unwrap();let v:i64=c.query_row(\"select 1\",[],|r|r.get(0)).unwrap();println!(\"{}\",itoa::Buffer::new().format(v));}\n" > src/main.rs && cargo run --quiet'
+check bundler-gem sh -c 'mkdir r && cd r && printf "source \"https://rubygems.org\"\ngem \"rack\", \"3.1.8\"\ngem \"sqlite3\", \"2.2.0\"\n" > Gemfile && BUNDLE_PATH=vendor/bundle bundle install --quiet && BUNDLE_PATH=vendor/bundle bundle exec ruby -e "require \"sqlite3\"; require \"rack\"; puts SQLite3::Database.new(\":memory:\").execute(\"select 1\").inspect"'
+check gem-install sh -c 'gem install --no-document rake -v 13.2.1 >/dev/null && rake --version'
 check blocked-host sh -c '! curl -s --max-time 10 -o /dev/null https://github.com'
 exit $fail
 '''
@@ -88,7 +100,7 @@ def docker(*args, check=True, timeout=600, input=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--image', default='llm-bench-runtime:20260924')
+    parser.add_argument('--image', default='llm-bench-runtime:20261116')
     args = parser.parse_args()
     ok = True
     print('== Fase 1: sem rede')

@@ -1,13 +1,17 @@
 {
   "_nota": "Único arquivo de parâmetros do avaliador. 'contrato' = valores [A DEFINIR] no contrato v0.1; 'operacional' = limites que o contrato não prevê e que o avaliador precisa ter. Nenhum valor aqui está congelado; o contrato não foi alterado.",
-  "image": "llm-bench-runtime:20260924",
+  "image": "llm-bench-runtime:20261116",
   "registries": [
     "pypi.org",
     "files.pythonhosted.org",
     "registry.npmjs.org",
     "proxy.golang.org",
     "sum.golang.org",
-    "repo.maven.apache.org"
+    "repo.maven.apache.org",
+    "index.crates.io",
+    "static.crates.io",
+    "rubygems.org",
+    "index.rubygems.org"
   ],
   "base_url": "http://encurtador.test:9090",
   "contrato": {
@@ -27,17 +31,17 @@
     "generated_code_samples": {"value": 20, "status": "provisório — calibrar", "onde": "RF02"},
     "phase_timeout_seconds": {"value": 300, "status": "provisório — calibrar", "nota": "Limite de cada fase de checks no cliente"},
     "resources": {
-      "app_memory": "4g",
+      "app_memory": "8g",
       "app_cpus": "2",
       "app_pids": 512,
       "client_memory": "1g",
-      "tmpfs_workspace": "1g",
+      "tmpfs_workspace": "2g",
       "tmpfs_home": "1g",
       "tmpfs_tmp": "512m",
       "tmpfs_data": "256m",
-      "tmpfs_evaluator": "2g",
+      "tmpfs_evaluator": "3g",
       "status": "provisório — calibrar",
-      "nota": "Memória de tmpfs conta no limite do container; o snapshot pós-build fica em /evaluator"
+      "nota": "Memória de tmpfs conta no limite do container; o snapshot pós-build fica em /evaluator. Em 16/11/2026, workspace 2 GiB, snapshot 3 GiB e memória 8 GiB por causa do target/ do Cargo"
     }
   },
   "rnf11_perfil_carga": {

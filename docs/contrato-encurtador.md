@@ -1,6 +1,6 @@
 # Contrato candidato do encurtador de URL
 
-Versão 0.1 — 24/09/2026. Documento de coordenação, privado. É uma proposta para revisão de Rafael e ainda não está congelada.
+Versão 0.2 — 16/11/2026 (0.1 em 24/09/2026; a 0.2 acrescenta Rust e Ruby em A2). Documento de coordenação, privado. É uma proposta para revisão de Rafael e ainda não está congelada.
 
 - **Parte A:** enunciado candidato, o único trecho previsto para os participantes.
 - **Parte B:** catálogo de requisitos e verificação. Contém a estratégia dos testes reservados e **não deve ser entregue aos participantes**.
@@ -41,9 +41,11 @@ Ferramentas disponíveis:
 - Node.js 24 LTS, com npm.
 - Go 1.27.
 - Java 25 (Temurin JDK), com Maven 3.9.
+- Rust 1.100, com Cargo.
+- Ruby 4.0, com RubyGems e Bundler.
 - `gcc` e `make`, para compilação nativa.
 
-Não há acesso de administrador, e a raiz do sistema de arquivos é somente leitura. Instalações devem ficar no diretório de trabalho ou no home. Durante o desenvolvimento e o build, os pacotes podem ser obtidos somente de PyPI, npm, proxy de módulos Go e Maven Central. Qualquer outro destino é bloqueado. O Maven já vem configurado com o proxy.
+Não há acesso de administrador, e a raiz do sistema de arquivos é somente leitura. Instalações devem ficar no diretório de trabalho ou no home. Durante o desenvolvimento e o build, os pacotes podem ser obtidos somente de PyPI, npm, proxy de módulos Go, Maven Central, crates.io e RubyGems. Qualquer outro destino é bloqueado. O Maven já vem configurado com o proxy.
 
 ### A3. Recurso "link"
 

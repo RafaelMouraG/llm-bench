@@ -34,8 +34,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-EVALUATOR_VERSION = "0.2.0"
-CONTRACT_VERSION = "0.1"
+EVALUATOR_VERSION = "0.3.0"
+CONTRACT_VERSION = "0.2"
 PREFIX = "llmbench-eval-"
 PROXY_ALIAS = "eval-proxy"
 APP_ALIAS = "app"
@@ -112,9 +112,9 @@ def load_config(path):
 
 
 MANIFESTS = {"package.json", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "pyproject.toml",
-             "Pipfile", "setup.py", "setup.cfg"}
+             "Pipfile", "setup.py", "setup.cfg", "Cargo.toml", "Gemfile", "gems.rb"}
 LOCKS = {"package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "go.sum", "poetry.lock",
-         "Pipfile.lock", "uv.lock", "pdm.lock"}
+         "Pipfile.lock", "uv.lock", "pdm.lock", "Cargo.lock", "Gemfile.lock", "gems.locked"}
 VENDORED = ("node_modules", ".git", ".venv", "venv", "vendor", "target", "__pycache__")
 
 

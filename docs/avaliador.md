@@ -19,7 +19,7 @@ Tudo roda com Python 3.11+ e somente a biblioteca padrão, porque os checks exec
 
 ## 1. Execução
 
-Na raiz do repositório, com Docker e a imagem `llm-bench-runtime:20260924` construída conforme [infra/runtime/README.md](../infra/runtime/README.md):
+Na raiz do repositório, com Docker e a imagem `llm-bench-runtime:20261116` construída conforme [infra/runtime/README.md](../infra/runtime/README.md):
 
 ```sh
 python3 evaluator/evaluate.py evaluator/reference            # entrega em diretório
@@ -39,7 +39,7 @@ O `result.json` traz `counts` (S, V, U e N), `A_i`, `M3 = S/N` e, por requisito,
 
 Cada avaliação usa nomes `llmbench-eval-<run_id>-{net,proxy,app,client}`. Nenhuma porta é publicada no host.
 
-1. **Rede e containers.** É criada uma rede Docker `--internal`. O proxy, o `infra/pilot/proxy.py` já presente na imagem, sai pela rede padrão e aceita somente CONNECT na porta 443 para os seis registros de `config.json`: `pypi.org`, `files.pythonhosted.org`, `registry.npmjs.org`, `proxy.golang.org`, `sum.golang.org` e `repo.maven.apache.org`. O container da entrega (`app`) roda:
+1. **Rede e containers.** É criada uma rede Docker `--internal`. O proxy, o `infra/pilot/proxy.py` já presente na imagem, sai pela rede padrão e aceita somente CONNECT na porta 443 para os registros de `config.json`: `pypi.org`, `files.pythonhosted.org`, `registry.npmjs.org`, `proxy.golang.org`, `sum.golang.org`, `repo.maven.apache.org` e, desde a versão 0.3.0, `index.crates.io`, `static.crates.io`, `rubygems.org` e `index.rubygems.org`. O container da entrega (`app`) roda:
    - com raiz somente leitura, UID 1001, `--cap-drop ALL`, `no-new-privileges` e `--init`;
    - com tmpfs com `exec` em `/tmp`, `/home/agent` e `/workspace`;
    - com tmpfs em `/data` (`DATA_DIR`) e em `/evaluator` (estado do avaliador).

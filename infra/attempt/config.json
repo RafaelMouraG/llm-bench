@@ -1,17 +1,17 @@
 {
   "_nota": "Parâmetros do runner da coleta (scripts/run-attempt.py). Valores 'provisório — calibrar' ou 'provisório — decidir' não estão congelados; nenhum resultado é oficial enquanto o protocolo não for congelado.",
-  "image": "llm-bench-runtime:20260924",
+  "image": "llm-bench-runtime:20261116",
   "timeout_seconds": {"value": 1800, "status": "decidido por Rafael em 24/09/2026", "nota": "Prazo por tentativa (C3, 'Prazo por tentativa'). No piloto com a tarefa real, as entregas aceitas levaram de 197 s a 602 s; 1800 s dá três vezes de folga sobre a mais lenta"},
   "kill_after_seconds": {"value": 10, "status": "provisório — calibrar", "nota": "Tolerância entre SIGTERM e SIGKILL ao estourar o prazo, como no piloto"},
   "resources": {
-    "memory": "4g",
+    "memory": "6g",
     "cpus": 2,
     "pids": 512,
     "tmpfs_tmp": "1g",
     "tmpfs_home": "2g",
-    "tmpfs_workspace": "1g",
+    "tmpfs_workspace": "2g",
     "status": "provisório — calibrar",
-    "nota": "O piloto sintético usou 2 GiB; a validação da imagem pediu home de 1 GiB para caches de Go, npm e Maven. A memória de tmpfs conta no limite do container."
+    "nota": "O piloto sintético usou 2 GiB; a validação da imagem pediu home de 1 GiB para caches de Go, npm e Maven. Em 16/11/2026, com Rust e Ruby, o workspace subiu para 2 GiB (o target/ do Cargo fica no workspace) e a memória para 6 GiB. A memória de tmpfs conta no limite do container."
   },
   "prompt": {
     "status": "provisório — decidir",
@@ -21,6 +21,24 @@
     }
   },
   "participants": {
+    "fable": {
+      "harness": "claude",
+      "model": "claude-fable-5-2",
+      "effort": "high",
+      "provider_hosts": ["api.anthropic.com", "claude.ai", "platform.claude.com"],
+      "tools": "Bash,Read,Write,Edit,Glob,Grep",
+      "status": "provisório — decidir",
+      "nota": "Incluído por Rafael em 16/11/2026. Mesmo harness, ferramentas e esforço do Opus; usa a mesma credencial."
+    },
+    "sonnet": {
+      "harness": "claude",
+      "model": "claude-sonnet-5-5",
+      "effort": "high",
+      "provider_hosts": ["api.anthropic.com", "claude.ai", "platform.claude.com"],
+      "tools": "Bash,Read,Write,Edit,Glob,Grep",
+      "status": "provisório — decidir",
+      "nota": "Incluído por Rafael em 16/11/2026. Mesmo harness, ferramentas e esforço do Opus; usa a mesma credencial."
+    },
     "opus": {
       "harness": "claude",
       "model": "claude-opus-5-5",
@@ -36,7 +54,8 @@
       "effort": "xhigh",
       "provider_hosts": ["opencode.ai", "models.opencode.ai", "models.dev", "registry.npmjs.org"],
       "permission": {"*": "deny", "bash": "allow", "read": "allow", "edit": "allow", "glob": "allow", "grep": "allow", "list": "allow", "todowrite": "allow", "todoread": "allow"},
-      "status": "provisório — decidir"
+      "status": "fora do catálogo",
+      "nota": "Em 16/11/2026, opencode models não lista mais muse-spark-1.3-contributor-free; a rota gratuita parece encerrada. Mantido só como registro."
     },
     "sol": {
       "harness": "codex",
@@ -53,6 +72,14 @@
       "provider_hosts": ["chatgpt.com", "api.openai.com", "auth.openai.com"],
       "status": "provisório — decidir",
       "nota": "Incluído por Rafael em 24/09/2026 no piloto com a tarefa real e, depois, na coleta oficial. Mesma credencial e mesmo harness do Sol; gpt-6-astra/high é a configuração global do Codex de Rafael (docs/verificacao-ambiente.md)"
+    },
+    "sol61": {
+      "harness": "codex",
+      "model": "gpt-6.1-sol",
+      "effort": "high",
+      "provider_hosts": ["chatgpt.com", "api.openai.com", "auth.openai.com"],
+      "status": "provisório — decidir",
+      "nota": "Incluído por Rafael em 16/11/2026, para rodar com o teste da OpenAI. Identificador visto no catálogo do OpenCode (openai/gpt-6.1-sol); ainda não validado no Codex."
     },
     "simulado": {
       "harness": "simulated",

@@ -6,14 +6,16 @@ Estado em 24/09/2026: validado só **sem modelo**, com o participante `simulado`
 
 ## 1. Execução
 
-Na raiz do repositório, com Docker, os três CLIs e a imagem `llm-bench-runtime:20260924`:
+Na raiz do repositório, com Docker, os três CLIs e a imagem `llm-bench-runtime:20261116`:
 
 ```sh
 python3 scripts/run-attempt.py opus --dry-run    # prompt, rede e comando, sem containers nem credenciais
 python3 scripts/run-attempt.py simulado          # ponta a ponta sem modelo: copia a referência
-python3 scripts/run-attempt.py opus              # tentativa real; também muse, sol e astra
-python3 scripts/run-attempt.py muse --timeout 1800 --no-evaluate
+python3 scripts/run-attempt.py fable             # tentativa real; também sonnet, opus, sol, astra e sol61
+python3 scripts/run-attempt.py fable --no-evaluate
 ```
+
+Participantes do mesmo harness compartilham credencial e extrator de consumo: `fable` e `sonnet` usam os do `opus`; `astra` e `sol61`, os do `sol`. O `muse` saiu do catálogo do OpenCode em 16/11/2026 (`opencode models` não o lista mais) e ficou só como registro; a vaga dele na coleta está em aberto.
 
 Cada comando executa uma única tentativa, sem repetição automática. A ordem e o número de repetições são decisões do protocolo. Os parâmetros estão em [config.json](config.json); os marcados "provisório" ainda não foram decididos (§5).
 
@@ -22,7 +24,7 @@ O código de saída é 0 quando a tentativa foi executada, congelada e avaliada 
 ## 2. Fluxo
 
 1. **Prompt.** O preâmbulo de `config.json` seguido da Parte A do [contrato](../../docs/contrato-encurtador.md), sem o título de coordenação. O único placeholder, o prazo de prontidão em A2, recebe o valor que o avaliador usa (`evaluator/config.json`, hoje 60 s). O runner recusa enviar o texto se restar `[A DEFINIR]`, `Parte B` ou `reservad`. Registra os SHA-256 do contrato, da Parte A e do prompt e salva `prompt.md`.
-2. **Rede.** Rede Docker `--internal` e o proxy da imagem (`/opt/pilot/proxy.py`), liberando CONNECT na porta 443 para os domínios do provedor do participante e os seis registros de pacotes. Nenhuma porta é publicada no host.
+2. **Rede.** Rede Docker `--internal` e o proxy da imagem (`/opt/pilot/proxy.py`), liberando CONNECT na porta 443 para os domínios do provedor do participante e os registros de pacotes de `evaluator/config.json` (PyPI, npm, Go, Maven Central, crates.io e RubyGems). Nenhuma porta é publicada no host.
 3. **Container do agente.** Mesmas restrições do piloto e da validação da imagem:
    - raiz somente leitura, UID 1001, `--cap-drop ALL`, `no-new-privileges` e `--init`;
    - tmpfs **com `exec`** em `/tmp`, `/home/agent` e `/workspace`;

@@ -2,19 +2,21 @@
 
 Imagem única para as tentativas e para o avaliador, escolhida por Rafael em 24/09/2026 para viabilizar a stack livre do [contrato](../../docs/contrato-encurtador.md). Ainda não está congelada para a coleta oficial.
 
+Em 16/11/2026, Rafael pediu Rust e Ruby. A imagem passou a `llm-bench-runtime:20261116`, com os harnesses atualizados do host (Claude Code 2.1.325, Codex 0.163.0, OpenCode 1.18.32). Bancos continuam só embutidos, como manda A2.
+
 ## Build e validação
 
 Na raiz do repositório:
 
 ```sh
-python3 scripts/save-harness-binaries.py            # binários fixos em .pilot/harness-bin, conferidos pelo manifesto
-python3 scripts/build-pilot.py --dockerfile infra/runtime/Dockerfile --image llm-bench-runtime:20260924 \
+python3 scripts/save-harness-binaries.py --image llm-bench-runtime:20261116   # confere os binários fixos em .pilot/harness-bin
+python3 scripts/build-pilot.py --dockerfile infra/runtime/Dockerfile --image llm-bench-runtime:20261116 \
     --harness-dir .pilot/harness-bin
 python3 scripts/check-runtime-image.py
-bash scripts/check-isolation-baseline.sh llm-bench-runtime:20260924
+bash scripts/check-isolation-baseline.sh llm-bench-runtime:20261116
 ```
 
-O build registra em `.pilot/images/llm-bench-runtime_20260924.json`, arquivo ignorado pelo Git, o ID da imagem, o hash do Dockerfile e os hashes dos binários dos harnesses.
+O build registra em `.pilot/images/llm-bench-runtime_20261116.json`, arquivo ignorado pelo Git, o ID da imagem, o hash do Dockerfile e os hashes dos binários dos harnesses.
 
 **Binários fixos (decisão de Rafael de 24/09/2026).** O build da imagem da coleta não copia mais os harnesses do host, que se atualizam sozinhos.
 
@@ -35,8 +37,13 @@ O build registra em `.pilot/images/llm-bench-runtime_20260924.json`, arquivo ign
 | Go | 1.27.1, com `GOTOOLCHAIN=local` | go.dev, SHA-256 verificado |
 | Java | Temurin JDK 25.0.4.1 LTS | Adoptium, SHA-256 verificado |
 | Maven | 3.9.16 | Maven Central, SHA-512 verificado |
+| Rust | 1.100.0 (stable de 12/11/2026), com Cargo, rustfmt e clippy; sem documentação | static.rust-lang.org, SHA-256 do manifesto do canal |
+| Ruby | 4.0.9, com RubyGems e Bundler; compilado do fonte sem documentação | cache.ruby-lang.org, SHA-256 do `index.txt` oficial |
+| SQLite para bancos embutidos | `libsqlite3-dev` e `pkg-config`, além do `sqlite3` | Pacotes Debian |
 | Compilação nativa | `build-essential` (gcc) e `python3-dev` | Pacotes Debian |
 | Harnesses | Claude Code 2.1.281, Codex 0.156.1 com o auxiliar `codex-code-mode-host`, OpenCode 1.18.32, copiados do host | Hashes no manifesto do build |
+
+Gems vão para `GEM_HOME=/home/agent/.gem` e o cache do Cargo para `CARGO_HOME=/home/agent/.cargo`, porque a raiz é somente leitura.
 
 As toolchains oficiais têm versão e checksum fixos no Dockerfile. Os pacotes Debian vêm do espelho no momento do build. O que fica congelado, portanto, é a imagem construída, identificada pelo ID. Reconstruir mais tarde pode produzir pacotes Debian diferentes.
 
@@ -59,7 +66,7 @@ Imagem atual: **`sha256:838a7837a0ecddd0d8e1d02f25b5e2e181828061301123102b3f6e04
 
 O auxiliar não é exercitado pela validação: não há como testar a ferramenta de execução do Codex sem chamar o modelo. A repetição da tentativa do Sol (`20260924T193701Z-sol-94fff0`) confirmou que a ferramenta funciona: os comandos executaram, e a entrega foi aceita com 35 S.
 
-## Resultado da validação em 24/09/2026 (primeira imagem)
+## Resultado da validação em 24/09/2026 (primeira imagem, sem Rust e Ruby)
 
 Imagem `sha256:aa1c6322f54a7b9d01d2663992f2563251bccb26226e7eeba2f43ddc969839eb`, com 2,84 GB.
 
