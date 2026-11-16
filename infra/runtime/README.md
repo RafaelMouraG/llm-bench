@@ -2,7 +2,7 @@
 
 Imagem única para as tentativas e para o avaliador, escolhida por Rafael em 24/09/2026 para viabilizar a stack livre do [contrato](../../docs/contrato-encurtador.md). Ainda não está congelada para a coleta oficial.
 
-Em 16/11/2026, Rafael pediu Rust e Ruby. A imagem passou a `llm-bench-runtime:20261116`, com os harnesses atualizados do host (Claude Code 2.1.325, Codex 0.163.0, OpenCode 1.18.32). Bancos continuam só embutidos, como manda A2.
+Em 16/11/2026, Rafael pediu Rust e Ruby. A imagem passou a `llm-bench-runtime:20261116`, com novos binários fixos dos harnesses (Claude Code 2.1.325, Codex 0.163.0, OpenCode 1.18.32). Bancos continuam só embutidos, como manda A2. Detalhes e validação na seção [Imagem de 16/11/2026](#imagem-de-16112026-rust-ruby-e-novos-binários-fixos).
 
 ## Build e validação
 
@@ -20,7 +20,7 @@ O build registra em `.pilot/images/llm-bench-runtime_20261116.json`, arquivo ign
 
 **Binários fixos (decisão de Rafael de 24/09/2026).** O build da imagem da coleta não copia mais os harnesses do host, que se atualizam sozinhos.
 
-- **Manifesto:** `infra/runtime/harnesses.json`, versionado, fixa versão, SHA-256 e tamanho de `claude` 2.1.281, `codex` 0.156.1, `codex-code-mode-host` e `opencode` 1.18.32.
+- **Manifesto:** `infra/runtime/harnesses.json`, versionado, fixa versão, SHA-256 e tamanho de `claude`, `codex`, `codex-code-mode-host` e `opencode`. Até 15/11/2026: `claude` 2.1.281 e `codex` 0.156.1; desde 16/11/2026: `claude` 2.1.325 e `codex` 0.163.0. O `opencode` 1.18.32 não mudou.
 - **Binários:** ficam em `.pilot/harness-bin/`. `scripts/save-harness-binaries.py` os extrai da imagem validada e confere os hashes. Como as imagens Docker são globais no host, o script recria o diretório em qualquer checkout.
 - **Build:** `build-pilot.py` recusa construir a imagem da coleta sem `--harness-dir` e recusa binário com hash diferente do manifesto.
 - **Exportação:** `save-harness-binaries.py --save-image` exporta a imagem com `docker save`, em gzip, para `.pilot/images/`, com o SHA-256 ao lado. Isso preserva a imagem inteira, inclusive os pacotes Debian, que um novo build poderia trocar. Exportada em 24/09/2026: `llm-bench-runtime_20260924-f5e1796e3908.tar.gz`, com 0,77 GB.
@@ -48,6 +48,24 @@ Gems vão para `GEM_HOME=/home/agent/.gem` e o cache do Cargo para `CARGO_HOME=/
 As toolchains oficiais têm versão e checksum fixos no Dockerfile. Os pacotes Debian vêm do espelho no momento do build. O que fica congelado, portanto, é a imagem construída, identificada pelo ID. Reconstruir mais tarde pode produzir pacotes Debian diferentes.
 
 Gradle não está incluído. Um projeto com Gradle Wrapper exigiria liberar `services.gradle.org` e os repositórios de plugins.
+
+## Imagem de 16/11/2026: Rust, Ruby e novos binários fixos
+
+Pedido de Rafael: mais linguagens, com bancos só embutidos, e rodar de novo todos os participantes nesta imagem.
+
+- **Linguagens novas:** Rust 1.100.0 e Ruby 4.0.9, com checksums oficiais no `Dockerfile`, e `libsqlite3-dev` para bancos embutidos (`rusqlite` com `bundled` e a gem `sqlite3` foram exercitados).
+- **Registros novos no proxy:** `index.crates.io`, `static.crates.io`, `rubygems.org` e `index.rubygems.org`, em `evaluator/config.json`, valendo para a tentativa e para o `build.sh` do avaliador.
+- **Binários fixos novos:** os de 24/09/2026 não estavam mais neste computador (`.pilot/harness-bin` ausente, imagem e exportação apagadas). Rafael aprovou fixar as versões do host, já que todos os participantes rodam de novo. O manifesto registra a origem.
+- **Imagem:** `sha256:8db729af963d81a2f0e4f36dc3b33062c720b857bbc0a7d16b0fa5fbf365fdf5`, 4,6 GB.
+- **Imagem preliminar:** `llm-bench-runtime:20261116-v0-sem-code-mode-host` (`sha256:e4b9d392b249…`) foi construída antes, copiando os harnesses do host e sem o auxiliar do Codex, porque o checkout local estava sem o PR #3. Só a tentativa preliminar do Fable (`20261116T131717Z-fable-25de87`) rodou nela. Fica preservada para rastreá-la.
+
+Validação em 16/11/2026, sobre a imagem `8db729af…`:
+
+- `save-harness-binaries.py`: binários conferem com o manifesto.
+- `check-runtime-image.py`: fase 1 (sem rede) com versões, servidor HTTP em Python, Node, Go, Java, Rust e Ruby, OpenSSL e Psych no Ruby e os quatro harnesses; fase 2 (proxy) com `pip`, `npm`, `go get`, `mvn`, `cargo run` com `itoa` e `rusqlite` (`bundled`), `bundle install` com `rack` e `sqlite3` e `gem install`. Acesso a `github.com` bloqueado. **PASS.**
+- `check-isolation-baseline.sh`: PASS.
+- Controles do avaliador 0.3.0: 26 de 26 (`.pilot/eval/controls-v0.3-b`); `referencia-registros` passou a baixar também de crates.io e RubyGems.
+- Runner `simulado`: `A_i = 1`, 35 S, sem sobras.
 
 ## Reconstrução em 24/09/2026: auxiliar do Codex
 
